@@ -1,0 +1,1744 @@
+operacion_22D_escape_room.html
+100%
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operación 22-D: ¿Quién ha saboteado las vacaciones?</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --bg-card: #131e33;
+    --bg-card-2: #192844;
+    --border: #2a3e66;
+    --text: #eef3ff;
+    --muted: #9bb0d3;
+    --accent: #38bdf8;
+    --gold: #fbbf24;
+    --red: #f43f5e;
+    --green: #22c55e;
+    --purple: #a78bfa;
+    --orange: #fb923c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #162442 0%, var(--bg) 60%);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  button, input, select {
+    font-family: inherit;
+  }
+  .hidden { display: none !important; }
+
+  /* HUD TOP BAR */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(11, 18, 32, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    background: linear-gradient(135deg, var(--red), #be123c);
+    color: #fff;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+  }
+  .team-pill {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .stat-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 12px;
+    text-align: center;
+    min-width: 96px;
+  }
+  .stat-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.6px;
+  }
+  .stat-val {
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-val.timer-warn { color: var(--red); animation: pulse 1s infinite; }
+  .stat-val.penalty { color: var(--orange); }
+  .stat-val.progress { color: var(--green); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s, filter 0.15s, background 0.15s;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+  .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+  .btn-danger { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; }
+  .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827; }
+  .btn-ghost {
+    background: var(--bg-card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-sm { padding: 6px 12px; font-size: 0.84rem; border-radius: 8px; }
+
+  /* MAIN CONTAINER */
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 18px 60px;
+  }
+
+  /* START SCREEN */
+  .hero-card {
+    max-width: 720px;
+    margin: 34px auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 34px 30px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    text-align: center;
+  }
+  .hero-card h1 {
+    font-size: 2.05rem;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #fff, var(--accent), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1.03rem;
+    margin-bottom: 22px;
+  }
+  .briefing-box {
+    background: rgba(15, 23, 42, 0.75);
+    border-left: 4px solid var(--red);
+    border-radius: 10px;
+    padding: 16px 18px;
+    text-align: left;
+    margin-bottom: 22px;
+    font-size: 0.96rem;
+  }
+  .briefing-box ul {
+    margin-left: 18px;
+    margin-top: 8px;
+  }
+  .briefing-box li { margin-bottom: 5px; }
+  .start-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .input-field {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #0d1628;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+  }
+  .input-field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+
+  /* HUB GRID */
+  .hub-header {
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+  }
+  .hub-header h2 { font-size: 1.6rem; }
+  .hub-tip {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: #bae6fd;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    margin-bottom: 20px;
+  }
+  .mission-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+  }
+  .mission-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    position: relative;
+  }
+  .mission-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+  }
+  .mission-card.done {
+    border-color: var(--green);
+    background: linear-gradient(180deg, rgba(34, 197, 94, 0.10), var(--bg-card) 70%);
+  }
+  .mission-card.final-ready {
+    border-color: var(--gold);
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.22);
+  }
+  .m-icon { font-size: 2.2rem; }
+  .m-title { font-size: 1.18rem; font-weight: 800; margin-top: 4px; }
+  .m-desc { font-size: 0.9rem; color: var(--muted); }
+  .m-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+  .status-open { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+  .status-done { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+  .status-wait { background: rgba(251, 191, 36, 0.16); color: var(--gold); }
+
+  /* MISSION DETAIL VIEW */
+  .view-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .subtask-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .subtask-card {
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .subtask-card.solved {
+    border-color: var(--green);
+    background: rgba(22, 163, 74, 0.12);
+  }
+  .subtask-title {
+    font-weight: 800;
+    font-size: 1.02rem;
+    color: var(--gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .subtask-card.solved .subtask-title { color: #4ade80; }
+  .answer-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .answer-row input { flex: 1; min-width: 120px; padding: 9px 12px; font-size: 0.94rem; }
+  .feedback {
+    font-size: 0.86rem;
+    font-weight: 600;
+    min-height: 20px;
+  }
+  .feedback.ok { color: #4ade80; }
+  .feedback.err { color: #fb7185; }
+
+  /* HINT BOX */
+  .hint-bar {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .hint-text {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    color: #fde68a;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+  }
+
+  /* CLUE REWARD BANNER */
+  .clue-banner {
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(14, 165, 233, 0.15));
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
+  .clue-banner h3 { color: #4ade80; margin-bottom: 8px; }
+  .clue-item {
+    background: rgba(11, 18, 32, 0.7);
+    border-left: 4px solid var(--gold);
+    padding: 9px 12px;
+    border-radius: 8px;
+    margin-top: 8px;
+    font-size: 0.95rem;
+  }
+
+  /* CHESSBOARD LETTER MAP */
+  .chess-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .chess-layout { grid-template-columns: 1fr; }
+  }
+  .chess-board-wrap {
+    display: inline-block;
+    background: #1e293b;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+  .chess-grid {
+    display: grid;
+    grid-template-columns: 24px repeat(8, 1fr);
+    gap: 2px;
+  }
+  .chess-coord {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .chess-cell {
+    aspect-ratio: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    border-radius: 4px;
+    user-select: none;
+    position: relative;
+  }
+  .chess-cell.light { background: #e2e8f0; color: #0f172a; }
+  .chess-cell.dark { background: #64748b; color: #f8fafc; }
+  .chess-cell.start {
+    background: #2563eb !important;
+    color: #fff !important;
+    box-shadow: inset 0 0 0 2px #93c5fd;
+  }
+  .chess-cell.goal {
+    background: #16a34a !important;
+    color: #fff !important;
+    box-shadow: inset 0 0 0 2px #86efac;
+  }
+  .chess-tag {
+    font-size: 0.55rem;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .piece-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .piece-chip {
+    background: #0d1628;
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .rules-box {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+    font-size: 0.88rem;
+  }
+  .rules-box p { margin-bottom: 6px; }
+
+  /* MURDOKU LAYOUT */
+  .murdoku-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .murdoku-layout { grid-template-columns: 1fr; }
+  }
+  .murdoku-board {
+    display: grid;
+    grid-template-columns: 30px repeat(5, 1fr);
+    max-width: 460px;
+    margin: 0 auto;
+    user-select: none;
+  }
+  .m-coord {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: var(--gold);
+    padding: 4px;
+  }
+  .m-cell {
+    aspect-ratio: 1;
+    border: 1px dashed rgba(255,255,255,0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    padding: 4px;
+    text-align: center;
+    transition: filter 0.12s;
+  }
+  .m-cell:hover { filter: brightness(1.18); }
+  .m-cell.room-B { background: #1e3a5f; }
+  .m-cell.room-I { background: #3b1d4a; }
+  .m-cell.room-P { background: #334155; }
+  .m-cell.room-C { background: #5c3317; }
+  .m-cell.room-T { background: #164e33; }
+
+  /* Thick room borders */
+  .bt { border-top: 3.5px solid #f8fafc !important; }
+  .bb { border-bottom: 3.5px solid #f8fafc !important; }
+  .bl { border-left: 3.5px solid #f8fafc !important; }
+  .br { border-right: 3.5px solid #f8fafc !important; }
+
+  .cell-coord-tiny {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.65);
+    font-weight: 700;
+  }
+  .cell-room-tiny {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-size: 0.56rem;
+    color: rgba(255,255,255,0.55);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .cell-mark {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+  }
+  .cell-mark.mark-x { color: rgba(248, 113, 113, 0.85); font-size: 1.4rem; }
+  .cell-server {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #fda4af;
+    line-height: 1.15;
+  }
+  .room-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    padding: 4px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  .suspect-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .tool-chip {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0d1628;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tool-chip.active {
+    border-color: var(--gold);
+    background: rgba(251, 191, 36, 0.22);
+    color: var(--gold);
+  }
+
+  .clue-slot {
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.91rem;
+  }
+  .clue-slot.unlocked {
+    background: rgba(34, 197, 94, 0.13);
+    border-left: 4px solid var(--green);
+  }
+  .clue-slot.locked {
+    background: rgba(15, 23, 42, 0.65);
+    border-left: 4px solid #475569;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* VICTORY SCREEN */
+  .victory-card {
+    max-width: 680px;
+    margin: 30px auto;
+    background: linear-gradient(180deg, #172554, #0f172a);
+    border: 2px solid var(--gold);
+    border-radius: 22px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(251, 191, 36, 0.25);
+  }
+  .victory-card h1 { font-size: 2.1rem; color: var(--gold); margin-bottom: 10px; }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 22px 0;
+  }
+  @media (max-width: 560px) {
+    .score-grid { grid-template-columns: 1fr; }
+  }
+  .score-box {
+    background: rgba(11, 18, 32, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .score-box.total {
+    border-color: var(--gold);
+    background: rgba(251, 191, 36, 0.14);
+  }
+  .verify-code {
+    font-family: monospace;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: #020617;
+    color: #4ade80;
+    padding: 10px 18px;
+    border-radius: 10px;
+    display: inline-block;
+    border: 1px dashed #4ade80;
+    margin-top: 8px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1e293b;
+    border: 1px solid var(--gold);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    z-index: 100;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- TOP HUD (hidden on start screen) -->
+<header id="hud" class="hud hidden">
+  <div class="hud-left">
+    <span class="brand-badge">🎄 OPERACIÓN 22-D</span>
+    <span id="hudTeam" class="team-pill">Equipo</span>
+    <button class="btn btn-ghost btn-sm" onclick="showView('hub')">🏠 Panel de Misiones</button>
+  </div>
+  <div class="hud-stats">
+    <div class="stat-box">
+      <div class="stat-label">Restante (40m)</div>
+      <div id="hudRemaining" class="stat-val">40:00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Penalización</div>
+      <div id="hudPenalty" class="stat-val penalty">+00:00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Misiones</div>
+      <div id="hudProgress" class="stat-val progress">0 / 3</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" title="Reiniciar partida" onclick="confirmReset()">↺</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== START SCREEN ==================== -->
+  <section id="view-start" class="hero-card">
+    <div style="font-size:2.6rem; margin-bottom:6px;">🚨🎄🕵️‍♂️</div>
+    <h1>Operación 22-D:<br>¿Quién ha saboteado las vacaciones?</h1>
+    <p class="hero-sub">Escape Room Híbrido · 4º ESO Digitalización · Duración: 40 minutos</p>
+
+    <div class="briefing-box">
+      <strong>⚠️ INFORME DE EMERGENCIA:</strong>
+      <p style="margin-top:6px;">Alguien del colegio ha entrado en el aula de Informática y ha bloqueado el <strong>Servidor del Timbre (casilla D1)</strong>. Si no descubrimos quién ha sido y en qué casilla exacta estaba antes de 40 minutos, ¡no sonará el timbre de Navidad!</p>
+      <ul>
+        <li><strong>Orden libre:</strong> Podéis hacer las 3 misiones (Pasillo, Biblioteca y Ajedrez) <strong>en el orden que queráis</strong> para no chocaros con otros equipos.</li>
+        <li><strong>Trabajo en equipo:</strong> Solo pueden salir <strong>2 agentes a la vez</strong> al pasillo/biblioteca; el resto se queda resolviendo en mesa.</li>
+        <li><strong>Competición real:</strong> Cada respuesta fallada suma <strong>+30 seg</strong> (+1 min en la acusación final) y cada pista suma <strong>+2 min</strong>. Gana el equipo con mejor <strong>tiempo total oficial</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="start-form">
+      <input id="teamNameInput" class="input-field" type="text" maxlength="28" placeholder="Nombre de vuestro equipo (ej. Los Hackers de 4º)" />
+      <button class="btn btn-danger" style="padding:14px;" onclick="startGame()">🚀 INICIAR MISIÓN (40:00)</button>
+    </div>
+  </section>
+
+  <!-- ==================== HUB SCREEN ==================== -->
+  <section id="view-hub" class="hidden">
+    <div class="hub-header">
+      <div>
+        <h2>🧭 Panel Central de Investigación</h2>
+        <p style="color:var(--muted);">Elegid qué misión queréis atacar primero. Cada misión completada desbloquea 2 declaraciones clave para el Murdoku final.</p>
+      </div>
+    </div>
+
+    <div class="hub-tip">
+      💡 <strong>Estrategia de equipo:</strong> No hace falta ir todos al mismo sitio a la vez. Podéis entrar y salir de cualquier misión cuando queráis; vuestro progreso se guarda automáticamente.
+    </div>
+
+    <div class="mission-grid">
+      <!-- Card 1: Pasillo -->
+      <div id="card-m1" class="mission-card" onclick="showView('m1')">
+        <div>
+          <div class="m-icon">🏫</div>
+          <div class="m-title">Misión 1: Rastreo de Pasillo</div>
+          <p class="m-desc" style="margin-top:6px;">Investiga 6 carteles reales colgados por el colegio (plagio, dinosaurio, taifas, feudalismo, Einstein e idiomas). Puedes resolverlos en cualquier orden.</p>
+        </div>
+        <div>
+          <span id="status-m1" class="m-status status-open">🔓 Abierta · 0/6 retos</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Biblioteca -->
+      <div id="card-m2" class="mission-card" onclick="showView('m2')">
+        <div>
+          <div class="m-icon">📚</div>
+          <div class="m-title">Misión 2: Archivo de Papel</div>
+          <p class="m-desc" style="margin-top:6px;">Ve a la biblioteca y consulta la <em>Gran Enciclopedia Universal</em> en papel. Nada de Google: las claves dependen de las páginas y definiciones reales.</p>
+        </div>
+        <div>
+          <span id="status-m2" class="m-status status-open">🔓 Abierta · 0/3 retos</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Ajedrez -->
+      <div id="card-m3" class="mission-card" onclick="showView('m3')">
+        <div>
+          <div class="m-icon">♟️</div>
+          <div class="m-title">Misión 3: Jaque al Cortafuegos</div>
+          <p class="m-desc" style="margin-top:6px;">Monta las piezas en vuestro tablero de ajedrez físico y guía al Caballo blanco en 4 saltos seguros para descifrar la palabra secreta.</p>
+        </div>
+        <div>
+          <span id="status-m3" class="m-status status-open">🔓 Abierta · Sin resolver</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Murdoku -->
+      <div id="card-m4" class="mission-card" onclick="showView('m4')">
+        <div>
+          <div class="m-icon">🕵️</div>
+          <div class="m-title">Caso Final: El Murdoku</div>
+          <p class="m-desc" style="margin-top:6px;">Cruza las 6 declaraciones desbloqueadas en el plano 5×5 del colegio para descubrir quién estuvo a solas en Informática con el Servidor.</p>
+        </div>
+        <div>
+          <span id="status-m4" class="m-status status-wait">🧩 0/6 pistas desbloqueadas</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MISSION 1: PASILLO ==================== -->
+  <section id="view-m1" class="hidden">
+    <div class="view-header">
+      <div>
+        <h2>🏫 Misión 1: Rastreo de Pasillo (6 Carteles)</h2>
+        <p style="color:var(--muted);">Resuelve los 6 carteles en el orden que prefieras. Error: +30 seg · Pista: +2 min.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="showView('hub')">← Volver al Panel</button>
+    </div>
+
+    <div id="m1-reward" class="clue-banner hidden">
+      <h3>✅ ¡Misión 1 Completada! Declaraciones desbloqueadas para el Murdoku:</h3>
+      <div class="clue-item">🗣️ <strong>Declaración #1:</strong> Sofía (la Bibliotecaria) estuvo en la <strong>Cafetería</strong> en el momento del sabotaje.</div>
+      <div class="clue-item">🗣️ <strong>Declaración #2:</strong> Alex (el Informático) estaba en una fila <strong>más arriba</strong> (número de fila menor) que Mateo (el Conserje).</div>
+    </div>
+
+    <div class="subtask-grid" id="m1-tasks"></div>
+  </section>
+
+  <!-- ==================== MISSION 2: BIBLIOTECA ==================== -->
+  <section id="view-m2" class="hidden">
+    <div class="view-header">
+      <div>
+        <h2>📚 Misión 2: Archivo de Papel (Biblioteca)</h2>
+        <p style="color:var(--muted);">Usa los tomos físicos de la <strong>Gran Enciclopedia Universal (Espasa)</strong>. Fíjate bien en los lomos para elegir el tomo correcto.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="showView('hub')">← Volver al Panel</button>
+    </div>
+
+    <div id="m2-reward" class="clue-banner hidden">
+      <h3>✅ ¡Misión 2 Completada! Declaraciones desbloqueadas para el Murdoku:</h3>
+      <div class="clue-item">🗣️ <strong>Declaración #3:</strong> Bruno (el Chef) estaba en la <strong>fila 5</strong>.</div>
+      <div class="clue-item">🗣️ <strong>Declaración #4:</strong> La persona que estuvo en la <strong>Biblioteca</strong> NO estaba en la <strong>columna A</strong>.</div>
+    </div>
+
+    <div class="subtask-grid" id="m2-tasks"></div>
+  </section>
+
+  <!-- ==================== MISSION 3: AJEDREZ ==================== -->
+  <section id="view-m3" class="hidden">
+    <div class="view-header">
+      <div>
+        <h2>♟️ Misión 3: Jaque al Cortafuegos (Ajedrez Físico)</h2>
+        <p style="color:var(--muted);">Montad esta posición en vuestro tablero físico y usad el mapa de letras de la pantalla.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="showView('hub')">← Volver al Panel</button>
+    </div>
+
+    <div id="m3-reward" class="clue-banner hidden">
+      <h3>✅ ¡Misión 3 Completada! Declaraciones desbloqueadas para el Murdoku:</h3>
+      <div class="clue-item">🗣️ <strong>Declaración #5:</strong> Mateo (el Conserje) estaba en la <strong>columna E</strong>.</div>
+      <div class="clue-item">🗣️ <strong>Declaración #6:</strong> Lucía (la Becaria de IA) estaba exactamente <strong>1 columna a la derecha</strong> de Bruno (el Chef).</div>
+    </div>
+
+    <div class="chess-layout">
+      <div class="panel">
+        <h3 style="color:var(--gold); margin-bottom:8px;">1. Montad el tablero físico</h3>
+        <p style="font-size:0.92rem; color:var(--muted);">Colocad estas <strong>4 piezas NEGRAS</strong> (las cámaras de vigilancia del saboteador) en su casilla exacta:</p>
+        <ul class="piece-list">
+          <li class="piece-chip">♛ Dama negra → <span style="color:var(--accent);">e3</span></li>
+          <li class="piece-chip">♜ Torre negra → <span style="color:var(--accent);">e7</span></li>
+          <li class="piece-chip">♝ Alfil negro → <span style="color:var(--accent);">a6</span></li>
+          <li class="piece-chip">♞ Caballo negro → <span style="color:var(--accent);">a4</span></li>
+        </ul>
+
+        <h3 style="color:var(--gold); margin:14px 0 8px;">2. El reto del Caballo infiltrado</h3>
+        <p style="font-size:0.93rem;">Colocad vuestro <strong>♘ Caballo BLANCO en <code>a1</code></strong> (azul). Debéis llegar hasta la casilla <strong><code>f6</code></strong> (verde) en <strong>EXACTAMENTE 4 saltos legales</strong> de caballo:</p>
+        <ul style="margin:8px 0 12px 20px; font-size:0.9rem; color:var(--muted);">
+          <li>No podéis caer en ninguna casilla <strong>ocupada ni amenazada</strong> por las 4 piezas negras.</li>
+          <li>Solo existe <strong>un único camino válido</strong> de 4 saltos.</li>
+          <li>Anotad en orden las <strong>4 letras</strong> del mapa donde aterriza vuestro caballo (salto 1, salto 2, salto 3 y la meta <code>f6</code>) para formar la clave de 4 letras.</li>
+        </ul>
+
+        <button class="btn btn-ghost btn-sm" onclick="toggleChessRules()">📖 ¿Cómo se mueven las piezas? (Ayuda gratuita)</button>
+        <div id="chessRules" class="rules-box hidden">
+          <p><strong>♘ Caballo:</strong> Se mueve en forma de "L" (2 casillas en línea recta y 1 hacia un lado). ¡Es la única pieza que salta por encima de otras!</p>
+          <p><strong>♜ Torre:</strong> Amenaza toda su fila horizontal y toda su columna vertical.</p>
+          <p><strong>♝ Alfil:</strong> Amenaza todas las casillas de sus dos diagonales.</p>
+          <p><strong>♛ Dama:</strong> Combina Torre + Alfil (fila, columna y diagonales).</p>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;">
+
+        <div id="m3-input-area">
+          <label style="font-weight:700; display:block; margin-bottom:6px;">Introduce la palabra secreta de 4 letras:</label>
+          <div class="answer-row">
+            <input id="chessInput" class="input-field" type="text" maxlength="10" placeholder="Ej. ABCD" style="text-transform:uppercase;" />
+            <button class="btn btn-primary" onclick="checkChess()">Comprobar</button>
+          </div>
+          <div id="chessFeedback" class="feedback" style="margin-top:6px;"></div>
+          <div class="hint-bar">
+            <button id="chessHintBtn" class="btn btn-ghost btn-sm" style="width:fit-content;" onclick="useChessHint()">💡 Pedir pista (+2:00 min)</button>
+            <div id="chessHintText" class="hint-text hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="text-align:center;">
+        <h3 style="margin-bottom:10px;">Mapa de Letras del Tablero</h3>
+        <div class="chess-board-wrap">
+          <div id="chessGrid" class="chess-grid"></div>
+        </div>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:10px;">🟦 <strong>a1</strong> = Salida (no cuenta letra) · 🟩 <strong>f6</strong> = Meta (4ª y última letra)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MISSION 4: MURDOKU ==================== -->
+  <section id="view-m4" class="hidden">
+    <div class="view-header">
+      <div>
+        <h2>🕵️ Caso Final: El Murdoku del Sabotaje</h2>
+        <p style="color:var(--muted);">Podéis trabajar en vuestra hoja impresa y usar este plano interactivo como borrador.</p>
+      </div>
+      <button class="btn btn-ghost" onclick="showView('hub')">← Volver al Panel</button>
+    </div>
+
+    <div class="murdoku-layout">
+      <!-- LEFT: INTERACTIVE BOARD -->
+      <div class="panel">
+        <h3 style="color:var(--gold); margin-bottom:6px;">Plano del Colegio (5×5)</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">
+          <strong>Reglas base:</strong> Hay 5 sospechosos: <strong>1 por fila, 1 por columna y 1 en cada sala</strong>. Nadie puede estar sobre el <strong>Servidor (D1)</strong>. El <strong>culpable</strong> es quien estuvo en <strong>Informática</strong>.
+        </p>
+
+        <div style="font-size:0.8rem; color:var(--accent); font-weight:700;">Borrador interactivo (elige marca y haz clic en las casillas):</div>
+        <div class="suspect-chips" id="murdokuTools"></div>
+
+        <div id="murdokuBoard" class="murdoku-board"></div>
+
+        <div class="room-legend">
+          <span class="legend-chip"><span class="swatch" style="background:#1e3a5f;"></span> Biblioteca</span>
+          <span class="legend-chip"><span class="swatch" style="background:#3b1d4a;"></span> Informática</span>
+          <span class="legend-chip"><span class="swatch" style="background:#334155;"></span> Pasillo</span>
+          <span class="legend-chip"><span class="swatch" style="background:#5c3317;"></span> Cafetería</span>
+          <span class="legend-chip"><span class="swatch" style="background:#164e33;"></span> Patio</span>
+        </div>
+        <div style="text-align:center; margin-top:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="clearMurdokuBoard()">🧹 Limpiar borrador</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: CLUES & FINAL ACCUSATION -->
+      <div>
+        <div class="panel">
+          <h3 style="color:var(--gold); margin-bottom:10px;">📋 Declaraciones de Testigos (<span id="cluesCount">0</span>/6)</h3>
+          <div id="murdokuCluesList"></div>
+        </div>
+
+        <div class="panel" id="accusationPanel">
+          <h3 style="color:var(--red); margin-bottom:8px;">🚨 Acusación Final</h3>
+          <div id="accusationLocked" style="color:var(--muted); font-size:0.92rem;">
+            🔒 Completa las <strong>3 misiones</strong> para desbloquear todas las declaraciones y activar el formulario de acusación final.
+          </div>
+          <div id="accusationForm" class="hidden">
+            <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">
+              ¿Quién saboteó el Servidor del Timbre y en qué casilla exacta de <strong>Informática</strong> estaba? <strong style="color:var(--orange);">(Error: +1:00 min)</strong>
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div>
+                <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:4px;">Sospechoso culpable:</label>
+                <select id="accuseSuspect" class="input-field">
+                  <option value="">-- Selecciona un sospechoso --</option>
+                  <option value="Alex">Alex (el Informático Paranoico)</option>
+                  <option value="Mateo">Mateo (el Conserje Ninja)</option>
+                  <option value="Lucía">Lucía (la Becaria de IA)</option>
+                  <option value="Sofía">Sofía (la Bibliotecaria Espía)</option>
+                  <option value="Bruno">Bruno (el Chef de los Polvorones)</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:0.84rem; font-weight:700; display:block; margin-bottom:4px;">Casilla exacta donde estaba (ej. C2):</label>
+                <input id="accuseCell" class="input-field" type="text" maxlength="3" placeholder="Ej. D2" style="text-transform:uppercase;" />
+              </div>
+              <button class="btn btn-gold" onclick="submitAccusation()">⚡ ENVIAR ACUSACIÓN Y DETENER EL RELOJ</button>
+              <div id="accuseFeedback" class="feedback"></div>
+              <div class="hint-bar">
+                <button id="murdokuHintBtn" class="btn btn-ghost btn-sm" style="width:fit-content;" onclick="useMurdokuHint()">💡 Pedir pista lógica (+2:00 min)</button>
+                <div id="murdokuHintText" class="hint-text hidden"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VICTORY SCREEN ==================== -->
+  <section id="view-victory" class="hidden">
+    <div class="victory-card">
+      <div style="font-size:3.2rem;">🏆🎄🎉</div>
+      <h1>¡SABOTAJE DESACTIVADO!</h1>
+      <p style="font-size:1.05rem; margin-bottom:6px;">
+        ¡Enhorabuena, <strong id="vicTeam" style="color:var(--accent);">Equipo</strong>! Habéis descubierto que <strong>Lucía (la Becaria de IA)</strong> estuvo a solas en <strong>Informática (D3)</strong> manipulando el Servidor del Timbre.
+      </p>
+      <p style="font-size:0.9rem; color:var(--muted);">¡Las vacaciones de Navidad están a salvo! Enseñad esta pantalla a la profesora para registrar vuestro tiempo en el podio.</p>
+
+      <div class="score-grid">
+        <div class="score-box">
+          <div class="stat-label">Tiempo real</div>
+          <div id="vicReal" class="stat-val" style="font-size:1.45rem;">00:00</div>
+        </div>
+        <div class="score-box">
+          <div class="stat-label">Penalizaciones</div>
+          <div id="vicPen" class="stat-val penalty" style="font-size:1.45rem;">+00:00</div>
+        </div>
+        <div class="score-box total">
+          <div class="stat-label" style="color:var(--gold);">TIEMPO OFICIAL</div>
+          <div id="vicTotal" class="stat-val" style="font-size:1.55rem; color:var(--gold);">00:00</div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <div style="font-size:0.8rem; color:var(--muted); text-transform:uppercase;">Código de Verificación Docente</div>
+        <div id="vicCode" class="verify-code">22D-XXXX</div>
+      </div>
+
+      <div style="margin-top:24px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="showView('hub')">Revisar misiones</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ==================== DATA DEFINITIONS ====================
+const STORAGE_KEY = 'operacion_22D_state_v1';
+const TOTAL_LIMIT_SEC = 40 * 60;
+
+const M1_TASKS = [
+  {
+    id: 'p1',
+    title: '1. Cartel "Did I Plagiarize?"',
+    prompt: 'El saboteador citó una fuente que NO existe y se inventó lo que decía. Sigue el diagrama de flujo del cartel y escribe el nombre en inglés de su infracción.',
+    placeholder: 'Dos palabras en inglés...',
+    answers: ['ghost citation', 'ghostcitation'],
+    hint: 'Busca en la zona central izquierda la casilla "Did you cite a source that doesn't exist..." y sigue su flecha "Yes" hasta el icono del fantasma abajo.'
+  },
+  {
+    id: 'p2',
+    title: '2. Puerta de 5º de Primaria A',
+    prompt: 'Acércate a la puerta de PEP 8 (5º de Primaria A). Según el cartel del dinosaurio T-Rex, ¿qué palabra en inglés "salva vidas"?',
+    placeholder: 'Palabra en inglés...',
+    answers: ['punctuation'],
+    hint: 'Mira el cartel inferior del dinosaurio comiendo con un niño: "LET'S EAT, KIDS. _______ SAVES LIVES".'
+  },
+  {
+    id: 'p3',
+    title: '3. Cartel rojo "07 / Changing Kingdoms"',
+    prompt: 'Localiza el cartel rojo de Historia sobre el final del Califato de Córdoba y la división en taifas. ¿Qué año aparece en grande?',
+    placeholder: 'Año (4 cifras)...',
+    answers: ['1031'],
+    hint: 'Está en el tablón azul oscuro, en una cartulina roja con el encabezado "07 / CHANGING KINGDOMS".'
+  },
+  {
+    id: 'p4',
+    title: '4. Tablero amarillo "Feudalism Game"',
+    prompt: 'Lee las reglas del tablero amarillo (Zhixuan, Etienne y Violeta). Empiezas con las monedas iniciales, abres un cofre (★ chest), pagas la puerta (10. Gate) para evitar la cárcel y pagas al guardia (8. Guard) para no retroceder 8 casillas. ¿Con cuántas monedas te quedas?',
+    placeholder: 'Solo el número...',
+    answers: ['5', '5 monedas'],
+    hint: 'Empiezas con 7 monedas (abajo a la derecha). Suma el cofre (+10), resta Gate (-7) y resta Guard (-5).'
+  },
+  {
+    id: 'p5',
+    title: '5. Mural de manuscritos medievales',
+    prompt: 'Busca en el mural amarillo de manuscritos medievales la lámina dedicada a la fórmula de Einstein (E = mc²). ¿En qué año dice el texto que la descubrió?',
+    placeholder: 'Año (4 cifras)...',
+    answers: ['1905'],
+    hint: 'Está hacia la parte superior derecha del mural, con un borde de cuadrados verdes y morados y "E = mc²" en grande arriba.'
+  },
+  {
+    id: 'p6',
+    title: '6. Cuadro "Son diferentes pero iguales"',
+    prompt: 'Encuentra el mural pintado de una persona gritando frases en varios idiomas. ¿Cuál es la ÚLTIMA palabra de la banda azul escrita en italiano?',
+    placeholder: 'Palabra en italiano...',
+    answers: ['uguali'],
+    hint: 'Baja la vista por debajo de la frase en español y la alemana: la franja azul dice "Sono diversi ma ______".'
+  }
+];
+
+const M2_TASKS = [
+  {
+    id: 'b1',
+    title: '1. PROCESADOR (Gran Enciclopedia Universal)',
+    prompt: 'Deduce en qué tomo está mirando los lomos de la estantería. Busca la entrada PROCESADOR e introduce el número de página y las DOS primeras palabras de su definición informática (Inform.).',
+    fields: [
+      { key: 'page', label: 'Número de página', placeholder: 'Ej. 9000', answers: ['9602'] },
+      { key: 'words', label: '2 primeras palabras (Inform.)', placeholder: 'Ej. Dispositivo electrónico', answers: ['unidad central'] }
+    ],
+    hint: 'Mira los lomos: el Tomo 14 va de PAPALINA a PUCHERO. Busca PROCESADOR (no PROCESADOR DE TEXTOS).'
+  },
+  {
+    id: 'b2',
+    title: '2. SISTEMA OPERATIVO (Gran Enciclopedia Universal)',
+    prompt: 'Localiza el tomo correcto por orden alfabético y busca SISTEMA OPERATIVO (Inform.). Introduce el número de página donde empieza y la palabra exacta que va justo después de "Conjunto de programas".',
+    fields: [
+      { key: 'page', label: 'Número de página', placeholder: 'Ej. 10500', answers: ['10805'] },
+      { key: 'word', label: 'Palabra tras "Conjunto de programas"', placeholder: 'Una palabra...', answers: ['imprescindible'] }
+    ],
+    hint: 'El Tomo 16 va de SACRO a SUSCITAR. La entrada SISTEMA OPERATIVO está al final de la columna derecha de esa página.'
+  },
+  {
+    id: 'b3',
+    title: '3. Bonus Retro: SISTEMA BINARIO',
+    prompt: 'En esa MISMA página de Sistema Operativo, busca la entrada SISTEMA BINARIO (Mat.). Según esta enciclopedia en papel, ¿en qué tipo de máquinas se utiliza? ("Se utiliza en ______ ultrarrápidas").',
+    fields: [
+      { key: 'machine', label: 'Palabra que falta (en plural)', placeholder: 'Una palabra...', answers: ['calculadoras'] }
+    ],
+    hint: 'Está en la columna del medio de la página 10805, hacia la parte superior.'
+  }
+];
+
+const CHESS_LETTERS = {"a8": "M", "b8": "Z", "c8": "R", "d8": "V", "e8": "K", "f8": "T", "g8": "S", "h8": "P", "a7": "C", "b7": "H", "c7": "J", "d7": "W", "e7": "G", "f7": "B", "g7": "D", "h7": "F", "a6": "Q", "b6": "U", "c6": "X", "d6": "M", "e6": "P", "f6": "L", "g6": "R", "h6": "K", "a5": "J", "b5": "V", "c5": "T", "d5": "E", "e5": "C", "f5": "H", "g5": "Z", "h5": "W", "a4": "G", "b4": "O", "c4": "S", "d4": "B", "e4": "F", "f4": "D", "g4": "U", "h4": "Y", "a3": "P", "b3": "R", "c3": "K", "d3": "T", "e3": "V", "f3": "M", "g3": "C", "h3": "H", "a2": "K", "b2": "D", "c2": "N", "d2": "G", "e2": "W", "f2": "S", "g2": "B", "h2": "J", "a1": "\u2605", "b1": "F", "c1": "U", "d1": "C", "e1": "H", "f1": "T", "g1": "Q", "h1": "M"};
+
+const ROOM_GRID = [
+  ['B','B','I','I','P'],
+  ['B','B','I','P','P'],
+  ['B','C','I','I','P'],
+  ['C','C','C','T','P'],
+  ['C','T','T','T','T']
+];
+const ROOM_NAMES = { B:'Biblio', I:'Inform.', P:'Pasillo', C:'Cafet.', T:'Patio' };
+const COLS = ['A','B','C','D','E'];
+const MURDOKU_TOOLS = [
+  { id:'X', label:'✖ Tachar' },
+  { id:'Alex', label:'Alex' },
+  { id:'Mateo', label:'Mateo' },
+  { id:'Lucía', label:'Lucía' },
+  { id:'Sofía', label:'Sofía' },
+  { id:'Bruno', label:'Bruno' },
+  { id:'', label:'🧽 Borrar' }
+];
+
+const MURDOKU_CLUES = [
+  { mission: 'm1', text: 'Declaración #1 (Pasillo): Sofía (la Bibliotecaria) estuvo en la Cafetería.' },
+  { mission: 'm1', text: 'Declaración #2 (Pasillo): Alex (el Informático) estaba en una fila más arriba (número de fila menor) que Mateo (el Conserje).' },
+  { mission: 'm2', text: 'Declaración #3 (Biblioteca): Bruno (el Chef) estaba en la fila 5.' },
+  { mission: 'm2', text: 'Declaración #4 (Biblioteca): Quien estuvo en la Biblioteca NO estaba en la columna A.' },
+  { mission: 'm3', text: 'Declaración #5 (Ajedrez): Mateo (el Conserje) estaba en la columna E.' },
+  { mission: 'm3', text: 'Declaración #6 (Ajedrez): Lucía (la Becaria de IA) estaba exactamente 1 columna a la derecha de Bruno (el Chef).' }
+];
+
+// ==================== STATE ====================
+let state = {
+  started: false,
+  finished: false,
+  teamName: '',
+  startTime: null,
+  endTime: null,
+  penaltySec: 0,
+  m1Solved: {},
+  m2Solved: {},
+  m3Solved: false,
+  hintsUsed: {},
+  murdokuDraft: {},
+  activeTool: 'X',
+  murdokuHintLevel: 0
+};
+
+let timerInterval = null;
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+    }
+  } catch(e) {}
+}
+
+function norm(str) {
+  return (str || '')
+    .toString()
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function addPenalty(sec, reason) {
+  state.penaltySec += sec;
+  saveState();
+  updateHUD();
+  showToast(`⏱️ Penalización +${fmtTime(sec)} (${reason})`);
+}
+
+function isM1Done() { return Object.keys(state.m1Solved).length === M1_TASKS.length; }
+function isM2Done() { return Object.keys(state.m2Solved).length === M2_TASKS.length; }
+function isM3Done() { return !!state.m3Solved; }
+function doneMissionsCount() {
+  return (isM1Done() ? 1 : 0) + (isM2Done() ? 1 : 0) + (isM3Done() ? 1 : 0);
+}
+
+// ==================== NAVIGATION & LIFECYCLE ====================
+function startGame() {
+  const name = document.getElementById('teamNameInput').value.trim();
+  if (!name) {
+    showToast('✏️ Escribid primero el nombre de vuestro equipo');
+    document.getElementById('teamNameInput').focus();
+    return;
+  }
+  state.started = true;
+  state.teamName = name;
+  state.startTime = Date.now();
+  saveState();
+  bootGameUI();
+  showView('hub');
+}
+
+function bootGameUI() {
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('hudTeam').textContent = state.teamName;
+  renderM1();
+  renderM2();
+  renderChessBoard();
+  renderChessState();
+  renderMurdokuTools();
+  renderMurdokuBoard();
+  updateHubAndClues();
+  updateHUD();
+  if (!timerInterval) {
+    timerInterval = setInterval(updateHUD, 500);
+  }
+}
+
+function showView(viewName) {
+  ['start', 'hub', 'm1', 'm2', 'm3', 'm4', 'victory'].forEach(v => {
+    document.getElementById('view-' + v).classList.add('hidden');
+  });
+  document.getElementById('view-' + viewName).classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (viewName === 'hub' || viewName === 'm4') updateHubAndClues();
+  if (viewName === 'victory') renderVictory();
+}
+
+function updateHUD() {
+  if (!state.started || !state.startTime) return;
+  const now = state.finished && state.endTime ? state.endTime : Date.now();
+  const elapsed = Math.floor((now - state.startTime) / 1000);
+  const remaining = TOTAL_LIMIT_SEC - elapsed;
+  const remEl = document.getElementById('hudRemaining');
+  if (remaining >= 0) {
+    remEl.textContent = fmtTime(remaining);
+    remEl.classList.toggle('timer-warn', remaining <= 300 && !state.finished);
+  } else {
+    remEl.textContent = '-' + fmtTime(-remaining);
+    remEl.classList.add('timer-warn');
+  }
+  document.getElementById('hudPenalty').textContent = '+' + fmtTime(state.penaltySec);
+  document.getElementById('hudProgress').textContent = `${doneMissionsCount()} / 3`;
+}
+
+function updateHubAndClues() {
+  // M1 status
+  const m1c = Object.keys(state.m1Solved).length;
+  const c1 = document.getElementById('card-m1');
+  const s1 = document.getElementById('status-m1');
+  if (isM1Done()) {
+    c1.classList.add('done');
+    s1.className = 'm-status status-done';
+    s1.textContent = '✅ Completada (6/6)';
+    document.getElementById('m1-reward').classList.remove('hidden');
+  } else {
+    c1.classList.remove('done');
+    s1.className = 'm-status status-open';
+    s1.textContent = `🔓 Abierta · ${m1c}/6 retos`;
+    document.getElementById('m1-reward').classList.add('hidden');
+  }
+
+  // M2 status
+  const m2c = Object.keys(state.m2Solved).length;
+  const c2 = document.getElementById('card-m2');
+  const s2 = document.getElementById('status-m2');
+  if (isM2Done()) {
+    c2.classList.add('done');
+    s2.className = 'm-status status-done';
+    s2.textContent = '✅ Completada (3/3)';
+    document.getElementById('m2-reward').classList.remove('hidden');
+  } else {
+    c2.classList.remove('done');
+    s2.className = 'm-status status-open';
+    s2.textContent = `🔓 Abierta · ${m2c}/3 retos`;
+    document.getElementById('m2-reward').classList.add('hidden');
+  }
+
+  // M3 status
+  const c3 = document.getElementById('card-m3');
+  const s3 = document.getElementById('status-m3');
+  if (isM3Done()) {
+    c3.classList.add('done');
+    s3.className = 'm-status status-done';
+    s3.textContent = '✅ Completada (Clave: NOEL)';
+    document.getElementById('m3-reward').classList.remove('hidden');
+  } else {
+    c3.classList.remove('done');
+    s3.className = 'm-status status-open';
+    s3.textContent = '🔓 Abierta · Sin resolver';
+    document.getElementById('m3-reward').classList.add('hidden');
+  }
+
+  // M4 status & clues
+  const unlockedCount = doneMissionsCount() * 2;
+  const c4 = document.getElementById('card-m4');
+  const s4 = document.getElementById('status-m4');
+  if (state.finished) {
+    c4.classList.add('done');
+    c4.classList.remove('final-ready');
+    s4.className = 'm-status status-done';
+    s4.textContent = '🏆 ¡Caso Resuelto!';
+  } else if (doneMissionsCount() === 3) {
+    c4.classList.add('final-ready');
+    s4.className = 'm-status status-done';
+    s4.textContent = '⚡ ¡LISTO! 6/6 pistas activas';
+  } else {
+    c4.classList.remove('final-ready');
+    s4.className = 'm-status status-wait';
+    s4.textContent = `🧩 ${unlockedCount}/6 pistas desbloqueadas`;
+  }
+
+  // Render Murdoku clues list
+  document.getElementById('cluesCount').textContent = unlockedCount;
+  const listEl = document.getElementById('murdokuCluesList');
+  listEl.innerHTML = '';
+  MURDOKU_CLUES.forEach((cl, idx) => {
+    const unlocked = (cl.mission === 'm1' && isM1Done()) ||
+                     (cl.mission === 'm2' && isM2Done()) ||
+                     (cl.mission === 'm3' && isM3Done());
+    const div = document.createElement('div');
+    div.className = 'clue-slot ' + (unlocked ? 'unlocked' : 'locked');
+    if (unlocked) {
+      div.innerHTML = `🔓 <strong>${cl.text}</strong>`;
+    } else {
+      const mLabel = cl.mission === 'm1' ? 'Misión 1 (Pasillo)' : (cl.mission === 'm2' ? 'Misión 2 (Biblioteca)' : 'Misión 3 (Ajedrez)');
+      div.textContent = `🔒 Declaración #${idx + 1}: Completa ${mLabel} para desbloquearla.`;
+    }
+    listEl.appendChild(div);
+  });
+
+  // Accusation form lock
+  if (doneMissionsCount() === 3 && !state.finished) {
+    document.getElementById('accusationLocked').classList.add('hidden');
+    document.getElementById('accusationForm').classList.remove('hidden');
+  } else if (state.finished) {
+    document.getElementById('accusationLocked').classList.remove('hidden');
+    document.getElementById('accusationLocked').innerHTML = '🏆 ¡Ya habéis resuelto el caso! <button class="btn btn-gold btn-sm" style="margin-left:8px;" onclick="showView('victory')">Ver Certificado</button>';
+    document.getElementById('accusationForm').classList.add('hidden');
+  } else {
+    document.getElementById('accusationLocked').classList.remove('hidden');
+    document.getElementById('accusationForm').classList.add('hidden');
+  }
+}
+
+// ==================== MISSION 1 RENDER & LOGIC ====================
+function renderM1() {
+  const container = document.getElementById('m1-tasks');
+  container.innerHTML = '';
+  M1_TASKS.forEach(task => {
+    const solved = !!state.m1Solved[task.id];
+    const hintShown = !!state.hintsUsed[task.id];
+    const card = document.createElement('div');
+    card.className = 'subtask-card' + (solved ? ' solved' : '');
+    card.id = 'card-' + task.id;
+    card.innerHTML = `
+      <div>
+        <div class="subtask-title">
+          <span>${task.title}</span>
+          <span>${solved ? '✅' : '🔎'}</span>
+        </div>
+        <p style="font-size:0.9rem; margin-top:8px;">${task.prompt}</p>
+      </div>
+      <div>
+        ${solved ? `<div class="feedback ok">✔ Resuelto: <strong>${state.m1Solved[task.id]}</strong></div>` : `
+          <div class="answer-row">
+            <input id="in-${task.id}" class="input-field" type="text" placeholder="${task.placeholder}" onkeydown="if(event.key==='Enter') checkM1('${task.id}')" />
+            <button class="btn btn-primary btn-sm" onclick="checkM1('${task.id}')">Validar</button>
+          </div>
+          <div id="fb-${task.id}" class="feedback" style="margin-top:6px;"></div>
+          <div class="hint-bar">
+            ${hintShown ? `<div class="hint-text">💡 ${task.hint}</div>` : `<button class="btn btn-ghost btn-sm" style="width:fit-content;" onclick="useTaskHint('${task.id}', 'm1')">💡 Pista (+2:00)</button>`}
+          </div>
+        `}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function checkM1(id) {
+  const task = M1_TASKS.find(t => t.id === id);
+  const val = document.getElementById('in-' + id).value;
+  if (!val.trim()) return;
+  const nVal = norm(val);
+  if (task.answers.some(a => norm(a) === nVal)) {
+    state.m1Solved[id] = val.trim();
+    saveState();
+    renderM1();
+    updateHubAndClues();
+    updateHUD();
+    if (isM1Done()) {
+      showToast('🎉 ¡Misión 1 completada! 2 declaraciones desbloqueadas');
+    } else {
+      showToast('✅ ¡Cartel verificado!');
+    }
+  } else {
+    document.getElementById('fb-' + id).className = 'feedback err';
+    document.getElementById('fb-' + id).textContent = '❌ Respuesta incorrecta (+30 seg). Revisad bien el cartel.';
+    addPenalty(30, 'Error en Misión 1');
+  }
+}
+
+// ==================== MISSION 2 RENDER & LOGIC ====================
+function renderM2() {
+  const container = document.getElementById('m2-tasks');
+  container.innerHTML = '';
+  M2_TASKS.forEach(task => {
+    const solved = !!state.m2Solved[task.id];
+    const hintShown = !!state.hintsUsed[task.id];
+    const card = document.createElement('div');
+    card.className = 'subtask-card' + (solved ? ' solved' : '');
+    let fieldsHtml = '';
+    if (!solved) {
+      task.fields.forEach(f => {
+        fieldsHtml += `
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:3px;">${f.label}:</label>
+            <input id="in-${task.id}-${f.key}" class="input-field" style="padding:8px 11px; font-size:0.92rem;" type="text" placeholder="${f.placeholder}" onkeydown="if(event.key==='Enter') checkM2('${task.id}')" />
+          </div>
+        `;
+      });
+    }
+    card.innerHTML = `
+      <div>
+        <div class="subtask-title">
+          <span>${task.title}</span>
+          <span>${solved ? '✅' : '📖'}</span>
+        </div>
+        <p style="font-size:0.9rem; margin-top:8px;">${task.prompt}</p>
+      </div>
+      <div>
+        ${solved ? `<div class="feedback ok">✔ Verificado en papel: <strong>${state.m2Solved[task.id]}</strong></div>` : `
+          ${fieldsHtml}
+          <button class="btn btn-primary btn-sm" style="width:100%;" onclick="checkM2('${task.id}')">Validar entrada</button>
+          <div id="fb-${task.id}" class="feedback" style="margin-top:6px;"></div>
+          <div class="hint-bar">
+            ${hintShown ? `<div class="hint-text">💡 ${task.hint}</div>` : `<button class="btn btn-ghost btn-sm" style="width:fit-content;" onclick="useTaskHint('${task.id}', 'm2')">💡 Pista (+2:00)</button>`}
+          </div>
+        `}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function checkM2(id) {
+  const task = M2_TASKS.find(t => t.id === id);
+  let allOk = true;
+  let summary = [];
+  for (const f of task.fields) {
+    const val = document.getElementById(`in-${id}-${f.key}`).value;
+    if (!val.trim()) {
+      showToast('✏️ Rellenad todos los campos antes de validar');
+      return;
+    }
+    const nVal = norm(val);
+    if (!f.answers.some(a => norm(a) === nVal)) {
+      allOk = false;
+    }
+    summary.push(val.trim());
+  }
+  if (allOk) {
+    state.m2Solved[id] = summary.join(' · ');
+    saveState();
+    renderM2();
+    updateHubAndClues();
+    updateHUD();
+    if (isM2Done()) {
+      showToast('🎉 ¡Misión 2 completada! 2 declaraciones desbloqueadas');
+    } else {
+      showToast('✅ ¡Entrada de enciclopedia correcta!');
+    }
+  } else {
+    document.getElementById('fb-' + id).className = 'feedback err';
+    document.getElementById('fb-' + id).textContent = '❌ Algún dato no coincide con la enciclopedia (+30 seg).';
+    addPenalty(30, 'Error en Misión 2');
+  }
+}
+
+function useTaskHint(taskId, mission) {
+  if (state.hintsUsed[taskId]) return;
+  if (!confirm('¿Seguro que queréis pedir esta pista? Sumará +2:00 minutos de penalización.')) return;
+  state.hintsUsed[taskId] = true;
+  addPenalty(120, 'Pista solicitada');
+  if (mission === 'm1') renderM1();
+  if (mission === 'm2') renderM2();
+}
+
+// ==================== MISSION 3: CHESS ====================
+function renderChessBoard() {
+  const grid = document.getElementById('chessGrid');
+  grid.innerHTML = '';
+  const files = ['a','b','c','d','e','f','g','h'];
+  for (let rank = 8; rank >= 1; rank--) {
+    const rLabel = document.createElement('div');
+    rLabel.className = 'chess-coord';
+    rLabel.textContent = rank;
+    grid.appendChild(rLabel);
+    for (let f = 0; f < 8; f++) {
+      const sq = files[f] + rank;
+      const isLight = (f + rank) % 2 === 1;
+      const cell = document.createElement('div');
+      cell.className = 'chess-cell ' + (isLight ? 'light' : 'dark');
+      if (sq === 'a1') {
+        cell.classList.add('start');
+        cell.innerHTML = `<span>♘</span><span class="chess-tag">INICIO</span>`;
+      } else if (sq === 'f6') {
+        cell.classList.add('goal');
+        cell.innerHTML = `<span>${CHESS_LETTERS[sq]}</span><span class="chess-tag">META</span>`;
+      } else {
+        cell.textContent = CHESS_LETTERS[sq];
+      }
+      grid.appendChild(cell);
+    }
+  }
+  // Bottom file labels
+  const corner = document.createElement('div');
+  grid.appendChild(corner);
+  files.forEach(f => {
+    const cLabel = document.createElement('div');
+    cLabel.className = 'chess-coord';
+    cLabel.textContent = f;
+    grid.appendChild(cLabel);
+  });
+}
+
+function renderChessState() {
+  if (state.m3Solved) {
+    document.getElementById('m3-input-area').innerHTML = `<div class="feedback ok">✔ ¡Ruta del caballo completada! Palabra clave: <strong>NOEL</strong> (a1 → c2 → b4 → d5 → f6)</div>`;
+  } else if (state.hintsUsed['m3']) {
+    document.getElementById('chessHintBtn').classList.add('hidden');
+    const ht = document.getElementById('chessHintText');
+    ht.classList.remove('hidden');
+    ht.textContent = '💡 Pista: Desde a1, la Dama negra en e3 vigila b3, así que el primer salto obligatorio es a c2 (letra N). Desde ahí, esquiva la fila 3 y la diagonal del alfil en a6.';
+  }
+}
+
+function toggleChessRules() {
+  document.getElementById('chessRules').classList.toggle('hidden');
+}
+
+function checkChess() {
+  const val = document.getElementById('chessInput').value;
+  if (!val.trim()) return;
+  if (norm(val) === 'noel') {
+    state.m3Solved = true;
+    saveState();
+    renderChessState();
+    updateHubAndClues();
+    updateHUD();
+    showToast('🎉 ¡Misión 3 completada! 2 declaraciones desbloqueadas');
+  } else {
+    document.getElementById('chessFeedback').className = 'feedback err';
+    document.getElementById('chessFeedback').textContent = '❌ Palabra incorrecta (+30 seg). Comprobad si alguna casilla estaba amenazada por una pieza negra.';
+    addPenalty(30, 'Error en Ajedrez');
+  }
+}
+
+function useChessHint() {
+  if (!confirm('¿Pedir pista para el ajedrez? Sumará +2:00 minutos de penalización.')) return;
+  state.hintsUsed['m3'] = true;
+  addPenalty(120, 'Pista Ajedrez');
+  renderChessState();
+}
+
+// ==================== MISSION 4: MURDOKU ====================
+function renderMurdokuTools() {
+  const wrap = document.getElementById('murdokuTools');
+  wrap.innerHTML = '';
+  MURDOKU_TOOLS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'tool-chip' + (state.activeTool === t.id ? ' active' : '');
+    btn.textContent = t.label;
+    btn.onclick = () => {
+      state.activeTool = t.id;
+      renderMurdokuTools();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderMurdokuBoard() {
+  const board = document.getElementById('murdokuBoard');
+  board.innerHTML = '';
+  // Top header
+  board.appendChild(document.createElement('div'));
+  COLS.forEach(c => {
+    const h = document.createElement('div');
+    h.className = 'm-coord';
+    h.textContent = c;
+    board.appendChild(h);
+  });
+
+  for (let r = 0; r < 5; r++) {
+    const rl = document.createElement('div');
+    rl.className = 'm-coord';
+    rl.textContent = r + 1;
+    board.appendChild(rl);
+
+    for (let c = 0; c < 5; c++) {
+      const coord = COLS[c] + (r + 1);
+      const room = ROOM_GRID[r][c];
+      const cell = document.createElement('div');
+      cell.className = `m-cell room-${room}`;
+
+      // Thick walls between different rooms or outer edge
+      if (r === 0 || ROOM_GRID[r - 1][c] !== room) cell.classList.add('bt');
+      if (r === 4 || ROOM_GRID[r + 1][c] !== room) cell.classList.add('bb');
+      if (c === 0 || ROOM_GRID[r][c - 1] !== room) cell.classList.add('bl');
+      if (c === 4 || ROOM_GRID[r][c + 1] !== room) cell.classList.add('br');
+
+      if (coord === 'D1') {
+        cell.style.cursor = 'not-allowed';
+        cell.innerHTML = `<span class="cell-coord-tiny">D1</span><div class="cell-server">🖥️<br>SERVIDOR</div><span class="cell-room-tiny">Inform.</span>`;
+      } else {
+        const val = state.murdokuDraft[coord] || '';
+        const markHtml = val === 'X'
+          ? `<span class="cell-mark mark-x">✖</span>`
+          : (val ? `<span class="cell-mark">${val}</span>` : '');
+        cell.innerHTML = `<span class="cell-coord-tiny">${coord}</span>${markHtml}<span class="cell-room-tiny">${ROOM_NAMES[room]}</span>`;
+        cell.onclick = () => {
+          if (state.activeTool === '') {
+            delete state.murdokuDraft[coord];
+          } else if (state.murdokuDraft[coord] === state.activeTool) {
+            delete state.murdokuDraft[coord];
+          } else {
+            state.murdokuDraft[coord] = state.activeTool;
+          }
+          saveState();
+          renderMurdokuBoard();
+        };
+      }
+      board.appendChild(cell);
+    }
+  }
+}
+
+function clearMurdokuBoard() {
+  state.murdokuDraft = {};
+  saveState();
+  renderMurdokuBoard();
+}
+
+function useMurdokuHint() {
+  const hints = [
+    'Pista 1: Como Bruno está en la fila 5 y Mateo en la columna E, Mateo no puede estar en E5, así que Mateo está seguro en el Pasillo. Y como la Biblioteca no usa la columna A, quien está en la Biblioteca ocupa la columna B.',
+    'Pista 2: Como la columna B es de la Biblioteca y Sofía está en la Cafetería (no fila 5), Bruno solo puede estar en C5 o D5. Usa la Declaración #6 (Lucía 1 columna a la derecha de Bruno) sabiendo que la columna E ya es de Mateo.'
+  ];
+  if (state.murdokuHintLevel >= hints.length) return;
+  if (!confirm('¿Pedir pista lógica para el Murdoku? Sumará +2:00 minutos de penalización.')) return;
+  state.murdokuHintLevel++;
+  addPenalty(120, 'Pista Murdoku');
+  const box = document.getElementById('murdokuHintText');
+  box.classList.remove('hidden');
+  box.innerHTML = hints.slice(0, state.murdokuHintLevel).map(h => `<div style="margin-bottom:4px;">💡 ${h}</div>`).join('');
+  if (state.murdokuHintLevel >= hints.length) {
+    document.getElementById('murdokuHintBtn').classList.add('hidden');
+  }
+}
+
+function submitAccusation() {
+  const suspect = document.getElementById('accuseSuspect').value;
+  const cell = norm(document.getElementById('accuseCell').value).toUpperCase().replace(/\s+/g, '');
+  if (!suspect || !cell) {
+    showToast('✏️ Selecciona un sospechoso y escribe la casilla (ej. D2)');
+    return;
+  }
+  if (suspect === 'Lucía' && cell === 'D3') {
+    state.finished = true;
+    state.endTime = Date.now();
+    saveState();
+    updateHUD();
+    updateHubAndClues();
+    showView('victory');
+    launchConfetti();
+  } else {
+    document.getElementById('accuseFeedback').className = 'feedback err';
+    document.getElementById('accuseFeedback').textContent = '❌ Acusación incorrecta (+1:00 min). Revisad las 6 declaraciones y que haya 1 persona por fila, columna y sala.';
+    addPenalty(60, 'Acusación falsa');
+  }
+}
+
+// ==================== VICTORY & RESET ====================
+function renderVictory() {
+  const realSec = Math.floor(((state.endTime || Date.now()) - state.startTime) / 1000);
+  const totalSec = realSec + state.penaltySec;
+  document.getElementById('vicTeam').textContent = state.teamName;
+  document.getElementById('vicReal').textContent = fmtTime(realSec);
+  document.getElementById('vicPen').textContent = '+' + fmtTime(state.penaltySec);
+  document.getElementById('vicTotal').textContent = fmtTime(totalSec);
+  // Deterministic verification code
+  let hash = 0;
+  const seed = state.teamName + '|' + totalSec + '|LUCIA-D3';
+  for (let i = 0; i < seed.length; i++) hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+  const code = '22D-' + Math.abs(hash).toString(36).toUpperCase().slice(0, 5).padEnd(5, 'X');
+  document.getElementById('vicCode').textContent = code;
+}
+
+function confirmReset() {
+  if (confirm('¿Seguro que quieres borrar todo el progreso y reiniciar el reloj para empezar de cero?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#fbbf24', '#22c55e', '#38bdf8', '#f43f5e', '#a78bfa'];
+  for (let i = 0; i < 65; i++) {
+    const p = document.createElement('div');
+    p.style.position = 'fixed';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = '-12px';
+    p.style.width = (7 + Math.random() * 6) + 'px';
+    p.style.height = (7 + Math.random() * 10) + 'px';
+    p.style.background = colors[i % colors.length];
+    p.style.borderRadius = '2px';
+    p.style.zIndex = 200;
+    p.style.pointerEvents = 'none';
+    p.style.transition = `transform ${2.2 + Math.random() * 1.8}s ease-in, opacity 3.5s`;
+    document.body.appendChild(p);
+    requestAnimationFrame(() => {
+      p.style.transform = `translateY(105vh) rotate(${Math.random() * 720}deg)`;
+      p.style.opacity = '0';
+    });
+    setTimeout(() => p.remove(), 4200);
+  }
+}
+
+// ==================== INIT ====================
+loadState();
+if (state.started) {
+  bootGameUI();
+  if (state.finished) {
+    showView('victory');
+  } else {
+    showView('hub');
+  }
+} else {
+  showView('start');
+}
+</script>
+</body>
+</html>
+Displaying operacion_22D_escape_room.html.
